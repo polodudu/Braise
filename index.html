@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Braise</title>
+<meta name="description" content="Trouvez le mot secret à plusieurs : chaque essai chauffe plus ou moins.">
+<meta property="og:title" content="Braise"><meta property="og:description" content="Rejoins ma room et trouve le mot secret avant les autres.">
+<meta name="theme-color" content="#120d22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Braise">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-192.png"><link rel="icon" href="icone-192.png">
+<style>
+@font-face{font-family:Bricolage;src:url(bricolage.woff2) format('woff2');font-weight:200 800;font-stretch:75% 100%;font-display:swap}
+:root{--nuit:#120d22;--carte:#1d1634;--trait:#3a2f5c;--clair:#f7f0e4;--gris:#b3a8cc;--chaud:#ffa629;--h:0;--c:#5f8dff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{background:var(--nuit);-webkit-text-size-adjust:100%}
+body{font:500 17px/1.4 Bricolage,system-ui,sans-serif;color:var(--clair);min-height:100dvh;overflow-x:hidden}
+/* la chaleur monte du bas de l'écran avec le meilleur score */
+#feu{position:fixed;inset:0;pointer-events:none;z-index:-1;background:var(--nuit);overflow:hidden}
+#feu i{position:absolute;left:-30%;right:-30%;bottom:-10vh;height:110vh;transform:translateY(calc(88% - var(--h)*70%));background:radial-gradient(ellipse at 50% 100%,var(--c) 0,transparent 68%);opacity:.42;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+main{max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+h1{font-size:clamp(76px,25vw,124px);font-weight:800;font-stretch:75%;letter-spacing:-.045em;line-height:.82;margin:7vh 0 20px;background:linear-gradient(94deg,#5f8dff,#a06bff 22%,#e04bb0 44%,#ff5b45 64%,#ffa629 84%,#ffe98a);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.06em .05em .1em 0;width:fit-content}
+h2{font-size:27px;font-weight:750;line-height:1.1;letter-spacing:-.02em}
+p{text-wrap:pretty}.doux{color:var(--gris);font-size:15px}
+button,input{font:inherit;color:inherit;border-radius:14px;min-height:52px;border:1.5px solid var(--trait);background:var(--carte);width:100%;padding:0 18px}
+button{font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}button:disabled{opacity:.45}
+button.fort{background:var(--chaud);border-color:var(--chaud);color:#231203}
+button.lien{width:auto;min-height:44px;background:none;border:0;padding:0 6px;color:var(--gris);font-size:15px;font-weight:600}
+:focus-visible{outline:3px solid #ffe98a;outline-offset:2px}
+input{font-size:18px;font-weight:600}input::placeholder{color:#9084ad;font-weight:500}
+label{display:block;font-size:15px;color:var(--gris);margin:0 0 6px}
+.pile{display:grid;gap:12px;margin-top:22px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modes button{text-align:left;padding:14px;min-height:0;font-weight:500;font-size:14.5px;line-height:1.35;color:var(--gris)}
+.modes b{display:block;font-size:20px;color:var(--clair);margin-bottom:3px}
+.modes [aria-pressed=true]{border-color:var(--chaud);background:#33203a;color:var(--clair)}
+.rejoint{display:grid;grid-template-columns:1fr auto;gap:10px}.rejoint button{width:auto}
+#code{text-transform:uppercase;letter-spacing:.18em}#code::placeholder{letter-spacing:0;text-transform:none}
+details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}details p{margin-bottom:10px}
+.haut{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:12px}
+.haut #puce{width:auto;min-height:44px;padding:0 14px;font-size:15px;letter-spacing:.12em}
+#lien-etat{font-size:14px;color:var(--gris);display:flex;gap:7px;align-items:center}#lien-etat::before{content:'';width:9px;height:9px;border-radius:9px;background:#ff5b45}#lien-etat.ok::before{background:#58d68d}
+#grandcode{font-size:clamp(58px,19vw,92px);font-weight:800;font-stretch:80%;letter-spacing:.04em;line-height:1;margin:6px 0 4px}
+.gens{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px}
+.gens li{display:flex;justify-content:space-between;gap:12px;background:var(--carte);border-radius:12px;padding:12px 14px;font-weight:650}
+.gens li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gens em{font-style:normal;color:var(--gris);font-weight:500}
+.absent{opacity:.5}
+#bande{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}
+#bande div{flex:none;background:var(--carte);border-radius:12px;padding:7px 12px;font-size:14px;color:var(--gris);max-width:150px}
+#bande div span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bande b{font-size:18px;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.saisie{display:grid;grid-template-columns:1fr auto;gap:10px}.saisie button{width:auto}
+#avis{min-height:24px;margin:8px 2px;font-size:15px;color:#ffc36b}
+#dernier{padding:2px 2px 14px}
+#dernier .mot{font-size:20px;font-weight:650;overflow-wrap:anywhere}
+#dernier .pc{font-size:clamp(66px,21vw,96px);font-weight:800;font-stretch:78%;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+#dernier .dit{color:var(--gris);font-size:15px}
+.outils{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.outils .lien{color:var(--clair)}
+.essais{list-style:none;padding:0}
+.essais li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 2px 9px;align-items:baseline}
+.essais .m{font-weight:650;overflow-wrap:anywhere}.essais small{font-weight:500;font-size:13px;color:var(--gris);margin-left:7px}
+.essais .p{font-weight:750;font-variant-numeric:tabular-nums}
+.essais .j{grid-column:1/-1;height:6px;border-radius:6px;background:#2b2247;overflow:hidden}.essais .j i{display:block;height:100%;border-radius:6px}
+.essais .neuf{animation:neuf .7s}@keyframes neuf{from{background:#4a3560}to{background:none}}
+#motfin{font-size:clamp(48px,16vw,88px);font-weight:800;font-stretch:76%;letter-spacing:-.04em;line-height:.95;overflow-wrap:anywhere;color:#ffe98a;margin:4px 0 12px}
+.voisins{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 22px}.voisins span{background:var(--carte);border-radius:10px;padding:5px 10px;font-size:15px}
+.barre{height:8px;border-radius:8px;background:#2b2247;overflow:hidden;margin-top:12px}.barre i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5f8dff,#e04bb0,#ffa629)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="feu"><i></i></div>
+<main>
+<section id="accueil">
+  <h1>Braise</h1>
+  <p id="phrase">Un mot secret. Propose des mots : plus le sens est proche, plus ça chauffe.</p>
+  <div class="pile">
+    <div><label for="nom">Ton prénom</label><input id="nom" maxlength="16" autocomplete="given-name" enterkeyhint="done"></div>
+    <button id="reprendre" hidden></button>
+    <button id="direct" class="fort" hidden></button>
+    <div id="choix" class="pile" style="margin:0">
+      <div class="duo modes" role="group" aria-label="Mode de jeu">
+        <button data-mode="course" aria-pressed="true"><b>Course</b>Chacun cherche. Le premier gagne.</button>
+        <button data-mode="coop" aria-pressed="false"><b>Coop</b>Essais partagés, on cherche ensemble.</button>
+      </div>
+      <button id="creer" class="fort">Créer une room</button>
+      <div class="rejoint"><input id="code" aria-label="Code de la room" placeholder="Code de la room" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="joindre">Rejoindre</button></div>
+      <button id="seul" class="lien" style="justify-self:center">Jouer seul</button>
+    </div>
+  </div>
+  <p id="avis0" class="doux" role="alert" style="color:#ffc36b;margin-top:10px"></p>
+  <details><summary>Comment on joue</summary>
+    <p>Le mot secret est toujours un nom commun. À partir de 47 %, ton mot est parmi les 1 000 plus proches. À 88 %, il est dans les 10 premiers.</p>
+    <p>Le pourcentage compare le sens et les contextes, pas l'orthographe. Les accents sont facultatifs.</p>
+    <p><b>En course :</b> trouver rapporte 3 points, moins 1 par indice (1 au minimum). Le plus proche des autres prend 1 point.</p>
+  </details>
+  <details><summary>Crédits</summary><p>Principe inspiré de Cémantix. Vecteurs de mots : Explosion / spaCy (fr_core_news_lg). Lexique : Lefff 3.4 de Benoît Sagot, licence LGPL-LR. Police : Bricolage Grotesque.</p></details>
+</section>
+
+<section id="attente" hidden><h2 id="titre-attente">On charge le dictionnaire</h2><p class="doux">4 Mo environ, seulement la première fois.</p><div class="barre"><i id="avance"></i></div><button id="reessai" style="margin-top:18px" hidden>Réessayer</button></section>
+
+<section id="partie" hidden>
+  <div class="haut"><button id="puce" aria-label="Partager la room"></button><span id="lien-etat" role="status"></span><button id="quitter" class="lien">Quitter</button></div>
+
+  <div id="salon" hidden>
+    <p class="doux" id="dit-salon">Donne ce code à tes amis</p><div id="grandcode"></div><p id="dit-mode" class="doux"></p>
+    <div class="pile"><button id="partager">Envoyer le lien</button><button id="lancer" class="fort">Lancer la partie</button></div>
+    <h2 style="margin-top:28px">Dans la room</h2><ul class="gens" id="gens"></ul>
+  </div>
+
+  <div id="jeu" hidden>
+    <div id="bande"></div>
+    <form class="saisie" id="form"><input id="mot" aria-label="Ton mot" placeholder="Propose un mot" maxlength="30" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="fort">Tester</button></form>
+    <p id="avis" role="status"></p>
+    <div id="dernier" hidden><div class="mot"></div><div class="pc"></div><div class="dit"></div></div>
+    <div class="outils"><button class="lien" id="indice">Un indice</button><button class="lien" id="abandon"></button></div>
+    <ul class="essais" id="essais"></ul>
+  </div>
+
+  <div id="fin" hidden>
+    <p class="doux">Le mot était</p><div id="motfin"></div><h2 id="quifin"></h2><p id="detailfin" class="doux" style="margin-top:6px"></p>
+    <button id="suivant" class="fort" style="margin:20px 0 26px">Mot suivant</button>
+    <h2 id="titre-class">Classement</h2><ul class="gens" id="classement"></ul>
+    <h2 style="margin-top:26px">Les mots les plus proches</h2><div class="voisins" id="voisins"></div>
+    <h2 id="titre-essais">Tes essais</h2><ul class="essais" id="essaisfin"></ul>
+  </div>
+</section>
+</main>
+<script src="reseau.js"></script><script src="dico.js"></script><script src="jeu.js"></script>
+</body></html>
