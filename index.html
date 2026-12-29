@@ -32,6 +32,7 @@ button.lien{width:auto;min-height:44px;background:none;border:0;padding:0 6px;co
 input{font-size:18px;font-weight:600}input::placeholder{color:#9084ad;font-weight:500}
 label{display:block;font-size:15px;color:var(--gris);margin:0 0 6px}
 .pile{display:grid;gap:12px;margin-top:22px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);background:var(--carte);border:1.5px solid var(--trait);border-radius:14px;padding:4px}.trio button{border:0;background:none;padding:0 4px;min-height:46px;border-radius:10px;color:var(--gris)}.trio [aria-pressed=true]{background:var(--clair);color:#1d1634}
 .modes button{text-align:left;padding:14px;min-height:0;font-weight:500;font-size:14.5px;line-height:1.35;color:var(--gris)}
 .modes b{display:block;font-size:20px;color:var(--clair);margin-bottom:3px}
 .modes [aria-pressed=true]{border-color:var(--chaud);background:#33203a;color:var(--clair)}
@@ -50,7 +51,8 @@ details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;
 #bande div{flex:none;background:var(--carte);border-radius:12px;padding:7px 12px;font-size:14px;color:var(--gris);max-width:150px}
 #bande div span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bande b{font-size:18px;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
-.saisie{display:grid;grid-template-columns:1fr auto;gap:10px}.saisie button{width:auto}
+#liste{list-style:none;padding:4px;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:#2a2048;border:1.5px solid #55457f;border-radius:14px;box-shadow:0 14px 34px #0009}#liste li{padding:7px 12px;border-radius:10px;cursor:pointer;min-height:48px;line-height:1.2;-webkit-tap-highlight-color:transparent}#liste li:active,#liste [aria-selected=true]{background:#4a3a75}#liste b{display:block;font-weight:700}#liste span{font-size:14px;color:#c9bfe0}
+.saisie{position:relative;display:grid;grid-template-columns:1fr auto;gap:10px}.saisie button{width:auto}
 #avis{min-height:24px;margin:8px 2px;font-size:15px;color:#ffc36b}
 #dernier{padding:2px 2px 14px}
 #dernier .mot{font-size:20px;font-weight:650;overflow-wrap:anywhere}
@@ -75,12 +77,13 @@ details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;
 <main>
 <section id="accueil">
   <h1>Braise</h1>
-  <p id="phrase">Un mot secret. Propose des mots : plus le sens est proche, plus ça chauffe.</p>
+  <p id="phrase">Un mot, un joueur ou un club de foot secret. Plus ta proposition s’en approche, plus ça chauffe.</p>
   <div class="pile">
     <div><label for="nom">Ton prénom</label><input id="nom" maxlength="16" autocomplete="given-name" enterkeyhint="done"></div>
     <button id="reprendre" hidden></button>
     <button id="direct" class="fort" hidden></button>
     <div id="choix" class="pile" style="margin:0">
+      <div class="trio" role="group" aria-label="Quoi chercher"><button data-theme="mots" aria-pressed="true">Mots</button><button data-theme="joueurs" aria-pressed="false">Joueurs</button><button data-theme="clubs" aria-pressed="false">Clubs</button></div>
       <div class="duo modes" role="group" aria-label="Mode de jeu">
         <button data-mode="course" aria-pressed="true"><b>Course</b>Chacun cherche. Le premier gagne.</button>
         <button data-mode="coop" aria-pressed="false"><b>Coop</b>Essais partagés, on cherche ensemble.</button>
@@ -92,14 +95,16 @@ details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;
   </div>
   <p id="avis0" class="doux" role="alert" style="color:#ffc36b;margin-top:10px"></p>
   <details><summary>Comment on joue</summary>
-    <p>Le mot secret est toujours un nom commun. À partir de 47 %, ton mot est parmi les 1 000 plus proches. À 88 %, il est dans les 10 premiers.</p>
-    <p>Le pourcentage compare le sens et les contextes, pas l'orthographe. Les accents sont facultatifs.</p>
+    <p><b>Mots :</b> le mot secret est un nom commun. Le pourcentage compare le sens et les contextes, pas l'orthographe. À 47 %, tu es dans les 1 000 plus proches, à 88 % dans les 10 premiers.</p>
+    <p><b>Joueurs :</b> le pourcentage compare les clubs, les saisons jouées ensemble, les championnats, la nationalité, le poste et l'âge. 18 000 joueurs, de 1992 environ à septembre 2025.</p>
+    <p><b>Clubs :</b> il compare le pays, les championnats, le niveau et les joueurs passés par les deux clubs. 400 clubs.</p>
+    <p>Les accents sont facultatifs. Pour le foot, tape 2 lettres et choisis dans la liste.</p>
     <p><b>En course :</b> trouver rapporte 3 points, moins 1 par indice (1 au minimum). Le plus proche des autres prend 1 point.</p>
   </details>
-  <details><summary>Crédits</summary><p>Principe inspiré de Cémantix. Vecteurs de mots : Explosion / spaCy (fr_core_news_lg). Lexique : Lefff 3.4 de Benoît Sagot, licence LGPL-LR. Police : Bricolage Grotesque.</p></details>
+  <details><summary>Crédits</summary><p>Principe inspiré de Cémantix. Vecteurs de mots : Explosion / spaCy (fr_core_news_lg). Lexique : Lefff 3.4 de Benoît Sagot, licence LGPL-LR. Données foot : Transfermarkt, via le dépôt salimt/football-datasets. Police : Bricolage Grotesque.</p></details>
 </section>
 
-<section id="attente" hidden><h2 id="titre-attente">On charge le dictionnaire</h2><p class="doux">4 Mo environ, seulement la première fois.</p><div class="barre"><i id="avance"></i></div><button id="reessai" style="margin-top:18px" hidden>Réessayer</button></section>
+<section id="attente" hidden><h2 id="titre-attente">On charge les données</h2><p id="dit-attente" class="doux">4 Mo environ, seulement la première fois.</p><div class="barre"><i id="avance"></i></div><button id="reessai" style="margin-top:18px" hidden>Réessayer</button></section>
 
 <section id="partie" hidden>
   <div class="haut"><button id="puce" aria-label="Partager la room"></button><span id="lien-etat" role="status"></span><button id="quitter" class="lien">Quitter</button></div>
@@ -112,7 +117,7 @@ details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;
 
   <div id="jeu" hidden>
     <div id="bande"></div>
-    <form class="saisie" id="form"><input id="mot" aria-label="Ton mot" placeholder="Propose un mot" maxlength="30" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="fort">Tester</button></form>
+    <form class="saisie" id="form"><input id="mot" aria-label="Ton mot" placeholder="Propose un mot" maxlength="30" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste"><button class="fort">Tester</button><ul id="liste" role="listbox" aria-label="Suggestions" hidden></ul></form>
     <p id="avis" role="status"></p>
     <div id="dernier" hidden><div class="mot"></div><div class="pc"></div><div class="dit"></div></div>
     <div class="outils"><button class="lien" id="indice">Un indice</button><button class="lien" id="abandon"></button></div>
@@ -120,13 +125,13 @@ details{margin-top:26px;color:var(--gris);font-size:15px}summary{cursor:pointer;
   </div>
 
   <div id="fin" hidden>
-    <p class="doux">Le mot était</p><div id="motfin"></div><h2 id="quifin"></h2><p id="detailfin" class="doux" style="margin-top:6px"></p>
+    <p id="titrefin" class="doux">Le mot était</p><div id="motfin"></div><p id="fichefin" style="margin:0 0 14px" hidden></p><h2 id="quifin"></h2><p id="detailfin" class="doux" style="margin-top:6px"></p>
     <button id="suivant" class="fort" style="margin:20px 0 26px">Mot suivant</button>
     <h2 id="titre-class">Classement</h2><ul class="gens" id="classement"></ul>
-    <h2 style="margin-top:26px">Les mots les plus proches</h2><div class="voisins" id="voisins"></div>
+    <h2 id="titre-voisins" style="margin-top:26px">Les mots les plus proches</h2><div class="voisins" id="voisins"></div>
     <h2 id="titre-essais">Tes essais</h2><ul class="essais" id="essaisfin"></ul>
   </div>
 </section>
 </main>
-<script src="reseau.js"></script><script src="dico.js"></script><script src="jeu.js"></script>
+<script src="reseau.js?2"></script><script src="dico.js?2"></script><script src="foot.js?2"></script><script src="jeu.js?2"></script>
 </body></html>
